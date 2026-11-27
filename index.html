@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#142b24" />
+    <title>삼천리 문명도 · 대한민국 공공데이터 전략 지도</title>
+    <meta
+      name="description"
+      content="대한민국의 지형·기후·인구·경제·산업·교통·항공·재난·문화유산 공공데이터를 10 km 육각 격자 위에 펼쳐낸 문명 전략 지도."
+    />
+    <link rel="icon" href="assets/seal.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="mast">
+      <a class="brand" href="#map" aria-label="삼천리 문명도 처음으로"
+        ><img src="assets/seal.svg" alt="" /><span
+          >삼천리 문명도<small>KOREA CIVILIZATION ATLAS</small></span
+        ></a
+      >
+      <nav aria-label="주 메뉴">
+        <button data-page="map" aria-current="page"><i data-icon="map"></i><span>문명 지도</span></button>
+        <button data-page="explorer"><i data-icon="chart"></i><span>탐색기</span></button>
+        <button data-page="advisors"><i data-icon="council"></i><span>자문회</span></button>
+        <button data-page="compare"><i data-icon="compare"></i><span>비교·권역</span></button>
+        <button data-page="capital"><i data-icon="crown"></i><span>연맹 시뮬</span></button>
+        <button data-page="quest"><i data-icon="compass"></i><span>답사 도전</span></button>
+      </nav>
+      <div class="mast-actions">
+        <button class="atlas-help" id="theme-toggle" aria-pressed="false" title="야간 전략실 / 한지 테마 전환">
+          <i data-icon="spark"></i><span id="theme-label">야간</span>
+        </button>
+        <button class="atlas-help" id="mast-search" aria-label="지역 검색">
+          <i data-icon="search"></i><span>검색 <kbd>/</kbd></span>
+        </button>
+        <button class="atlas-help" data-page="sources">
+          <i data-icon="book"></i><span>자료 도감</span>
+        </button>
+      </div>
+    </header>
+    <main class="workbench">
+      <section class="map-board" aria-label="대한민국 육각 지도">
+        <canvas
+          id="map"
+          tabindex="0"
+          aria-label="대한민국 지도. 드래그와 방향키로 이동, 더하기·빼기·스크롤로 확대 축소, 타일 클릭으로 지역과 육각 격자를 살펴볼 수 있습니다."
+        ></canvas>
+        <div class="map-heading">
+          <span class="eyebrow"><b></b> ATLAS OF KOREA</span>
+          <h1>대한민국 전도 <span aria-hidden="true" class="red-stamp">全圖</span></h1>
+          <p id="map-meta"></p>
+        </div>
+        <div class="compass" aria-hidden="true">
+          <span>N</span
+          ><svg viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="24" />
+            <circle cx="40" cy="40" r="20" />
+            <path class="needle" d="M40 1 46 34 76 40 46 46 40 78 34 46 3 40 34 34Z" />
+            <path class="solid" d="M40 1V40L34 34ZM76 40H40L46 34ZM40 78V40L46 46ZM3 40H40L34 46Z" />
+            <circle cx="40" cy="40" r="3" />
+          </svg>
+        </div>
+        <aside class="lenses" aria-label="지도 렌즈 및 오버레이">
+          <div class="lenses-head"><i data-icon="layers"></i><span>지도 렌즈</span></div>
+          <div class="unit-switch" role="group" aria-label="집계 단위">
+            <button id="unit-parent" class="active" title="화성·수원·성남 등 13개 대도시를 시 전체로 합산해 공백 없이 봅니다">통합 시(230)</button>
+            <button id="unit-gu" title="일반구와 행정시를 포함한 256개 시군구 경계로 봅니다">일반구(256)</button>
+          </div>
+          <div id="lens-cats" class="lens-cats" role="tablist" aria-label="렌즈 분류"></div>
+          <div id="quick-lenses"></div>
+          <button class="all-lenses" id="all-lenses">전체 지표 찾기 <span>↗</span></button>
+          <div class="filter-box">
+            <label for="map-filter">조건 필터 (안개)</label>
+            <select id="map-filter" aria-label="지도 조건 필터"></select>
+            <div id="filter-badge" class="filter-badge" hidden></div>
+          </div>
+          <div class="overlays-head">오버레이</div>
+          <div id="overlay-toggles" class="overlay-toggles"></div>
+        </aside>
+        <div id="capital-banner" class="capital-banner" hidden>
+          <div>
+            <strong>삼천리 3도시 연맹 모드</strong>
+            <span id="capital-banner-text">지도의 육각 타일을 눌러 최대 3개 거점 도시(반경 30 km)를 배치하세요.</span>
+          </div>
+          <div class="capital-banner-actions">
+            <button id="capital-open" class="cb-primary">연맹 보고서</button>
+            <button id="capital-exit">종료</button>
+          </div>
+        </div>
+        <div class="map-buttons">
+          <button id="zoom-in" aria-label="확대" title="확대 (+)">+</button
+          ><button id="zoom-out" aria-label="축소" title="축소 (−)">−</button
+          ><button id="home" aria-label="전국 보기" title="전국 보기"><i data-icon="fit"></i></button>
+        </div>
+        <div id="tooltip" hidden></div>
+        <button id="dokdo-pin" data-page="dokdo" aria-label="실제 위치에서 독도 확대" hidden>독도</button>
+        <button id="dokdo-inset" data-page="dokdo" aria-label="독도 확대도 열기"><span>독도 확대도 ↗</span></button>
+        <button id="mobile-record"></button>
+        <div class="map-bottom">
+          <div id="legend"></div>
+          <span class="scale" id="scale"></span>
+        </div>
+      </section>
+      <aside class="record" aria-label="선택한 지역">
+        <div class="record-top">
+          <span><i data-icon="flag"></i> 문명 도시 기록부</span
+          ><div class="record-top-actions">
+            <button id="compare-quick" title="현재 도시 비교하기" aria-label="현재 도시 비교">
+              <i data-icon="compare"></i>
+            </button>
+            <button id="search-open" title="지역 찾기 (/)" aria-label="지역 찾기">
+              <i data-icon="search"></i>
+            </button>
+          </div>
+        </div>
+        <div id="city"></div>
+      </aside>
+    </main>
+    <footer>
+      <span class="live-dot"></span><span id="footer-status">지도 자료를 불러오는 중입니다</span>
+      <span class="footer-right"><i data-icon="mouse"></i> 드래그 이동 <b>·</b> 스크롤 확대 <b>·</b> <code>/</code> 검색</span>
+    </footer>
+    <dialog id="sheet" aria-labelledby="sheet-title">
+      <div class="sheet-top">
+        <div>
+          <span class="eyebrow" id="sheet-kicker"></span>
+          <h2 id="sheet-title"></h2>
+        </div>
+        <button id="dismiss" aria-label="닫기">×</button>
+      </div>
+      <div id="sheet-body"></div>
+    </dialog>
+    <noscript>삼천리 문명도를 보려면 브라우저에서 자바스크립트를 활성화해 주세요.</noscript>
+    <script defer src="data/geography.js"></script>
+    <script defer src="data/context.js"></script>
+    <script defer src="data/atlas.js"></script>
+    <script defer src="icons.js"></script>
+    <script defer src="map.js"></script>
+    <script defer src="app.js"></script>
+  </body>
+</html>
